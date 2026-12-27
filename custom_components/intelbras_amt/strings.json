@@ -3,6 +3,34 @@
     "step": {
       "user": {
         "title": "Intelbras AMT Alarm",
+        "description": "How will the panel connect?",
+        "menu_options": {
+          "proxy": "Proxy: keep the Intelbras app/server and read the state",
+          "server": "Server: dedicate one panel destination to Home Assistant"
+        }
+      },
+      "proxy": {
+        "title": "Intelbras AMT Alarm",
+        "description": "The panel connects to Home Assistant, which relays everything to the original server. Enter the server currently programmed in that panel destination. Do not use the security company's destination.",
+        "data": {
+          "port": "Local port",
+          "password": "Password",
+          "upstream_host": "Original server",
+          "upstream_port": "Original server port",
+          "panel_ip": "Panel IP (recommended)",
+          "scan_interval": "Status request interval (seconds)"
+        },
+        "data_description": {
+          "port": "Port the panel will connect to",
+          "password": "Panel user password, 4 to 6 digits",
+          "upstream_host": "Address currently programmed in the panel. Use the IP if you redirect by DNS",
+          "upstream_port": "Port currently programmed in the panel",
+          "panel_ip": "If set, only this IP may connect",
+          "scan_interval": "0 = never ask, only listen to events (no open zone state)"
+        }
+      },
+      "server": {
+        "title": "Intelbras AMT Alarm",
         "description": "Configure the server to receive connections from your AMT panel. The panel must be configured to connect to Home Assistant's IP address on this port.",
         "data": {
           "port": "Port",
@@ -17,7 +45,8 @@
     "error": {
       "invalid_port": "Invalid port number",
       "invalid_password": "Password must be at least 4 digits",
-      "unknown": "Unexpected error"
+      "unknown": "Unexpected error",
+      "invalid_ip": "Invalid IPv4 address"
     },
     "abort": {
       "already_configured": "This port is already configured"

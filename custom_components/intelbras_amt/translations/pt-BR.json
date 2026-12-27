@@ -3,6 +3,34 @@
     "step": {
       "user": {
         "title": "Alarme Intelbras AMT",
+        "description": "Como a central vai se conectar?",
+        "menu_options": {
+          "proxy": "Proxy: manter o app/servidor Intelbras e espiar o estado",
+          "server": "Servidor: dedicar um destino da central só ao Home Assistant"
+        }
+      },
+      "proxy": {
+        "title": "Alarme Intelbras AMT",
+        "description": "A central conecta no Home Assistant, que repassa tudo ao servidor original. Informe o servidor que está programado hoje nesse destino da central. Não use o destino da empresa de segurança.",
+        "data": {
+          "port": "Porta local",
+          "password": "Senha",
+          "upstream_host": "Servidor original",
+          "upstream_port": "Porta do servidor original",
+          "panel_ip": "IP da central (recomendado)",
+          "scan_interval": "Consultar status a cada (segundos)"
+        },
+        "data_description": {
+          "port": "Porta em que a central vai conectar",
+          "password": "Senha de usuário da central, 4 a 6 dígitos",
+          "upstream_host": "Endereço programado hoje na central. Use o IP se redirecionar por DNS",
+          "upstream_port": "Porta programada hoje na central",
+          "panel_ip": "Se preenchido, só aceita conexões desse IP",
+          "scan_interval": "0 = nunca consultar, apenas escutar os eventos (sem estado das zonas abertas)"
+        }
+      },
+      "server": {
+        "title": "Alarme Intelbras AMT",
         "description": "Configure o servidor para receber conexões da central AMT. A central deve ser configurada para conectar ao IP do Home Assistant nesta porta.",
         "data": {
           "port": "Porta",
@@ -17,7 +45,8 @@
     "error": {
       "invalid_port": "Número de porta inválido",
       "invalid_password": "A senha deve ter pelo menos 4 dígitos",
-      "unknown": "Erro inesperado"
+      "unknown": "Erro inesperado",
+      "invalid_ip": "Endereço IPv4 inválido"
     },
     "abort": {
       "already_configured": "Esta porta já está configurada"

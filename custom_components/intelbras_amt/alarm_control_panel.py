@@ -19,6 +19,7 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .const import (
+    DATA_ALARM_ACTIVE,
     DATA_ARMED,
     DATA_CONNECTED,
     DATA_MODEL_NAME,
@@ -28,7 +29,6 @@ from .const import (
     DATA_TRIGGERED,
     DOMAIN,
     ENTITY_PREFIX,
-    MAX_PARTITIONS,
     PARTITION_NAMES,
 )
 from .coordinator import AMTCoordinator
@@ -49,7 +49,7 @@ async def async_setup_entry(
     ]
 
     # Add partition alarm panels
-    for partition_idx in range(MAX_PARTITIONS):
+    for partition_idx in range(coordinator.max_partitions):
         partition_name = PARTITION_NAMES[partition_idx]
         entities.append(AMTPartitionAlarmPanel(coordinator, entry, partition_name))
 
@@ -109,8 +109,13 @@ class AMTAlarmControlPanel(CoordinatorEntity[AMTCoordinator], AlarmControlPanelE
             return None
 
         armed = self.coordinator.data.get(DATA_ARMED, False)
+        if armed is None:
+            return None  # proxy mode, before the first status or event
         triggered = self.coordinator.data.get(DATA_TRIGGERED, False)
-        siren_on = self.coordinator.data.get(DATA_SIREN, False)
+        # Proxy mode tells a real alarm from the beeps of arming/disarming
+        siren_on = self.coordinator.data.get(
+            DATA_ALARM_ACTIVE, self.coordinator.data.get(DATA_SIREN, False)
+        )
 
         # Only show TRIGGERED if:
         # - Siren is currently on, OR
@@ -206,11 +211,16 @@ class AMTPartitionAlarmPanel(CoordinatorEntity[AMTCoordinator], AlarmControlPane
             return None
 
         partitions = self.coordinator.data.get(DATA_PARTITIONS, {})
+        if self.coordinator.is_proxy and self._partition_name not in partitions:
+            return None  # panel not partitioned, or status not known yet
         partition_data = partitions.get(self._partition_name, {})
 
         armed = partition_data.get("armed", False)
         triggered = partition_data.get("triggered", False)
-        siren_on = self.coordinator.data.get(DATA_SIREN, False)
+        # Proxy mode tells a real alarm from the beeps of arming/disarming
+        siren_on = self.coordinator.data.get(
+            DATA_ALARM_ACTIVE, self.coordinator.data.get(DATA_SIREN, False)
+        )
 
         # Show TRIGGERED if siren is on or partition is armed and triggered
         if siren_on or (armed and triggered):

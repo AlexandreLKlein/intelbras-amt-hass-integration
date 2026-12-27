@@ -20,6 +20,20 @@ CONF_PASSWORD_B: Final = "password_b"
 CONF_PASSWORD_C: Final = "password_c"
 CONF_PASSWORD_D: Final = "password_d"
 CONF_SCAN_INTERVAL: Final = "scan_interval"
+CONF_MODE: Final = "mode"
+CONF_UPSTREAM_HOST: Final = "upstream_host"
+CONF_UPSTREAM_PORT: Final = "upstream_port"
+CONF_PANEL_IP: Final = "panel_ip"
+
+# Operation modes
+MODE_SERVER: Final = "server"
+MODE_PROXY: Final = "proxy"
+
+# Proxy mode defaults
+DEFAULT_UPSTREAM_HOST: Final = "amt.intelbras.com.br"
+DEFAULT_UPSTREAM_PORT: Final = 9009
+DEFAULT_PROXY_SCAN_INTERVAL: Final = 10  # seconds; 0 = never ask, only listen
+EVENT_BUS_NAME: Final = "intelbras_amt_event"
 
 # Protocol constants
 FRAME_START: Final = 0xE9
@@ -34,6 +48,7 @@ RESPONSE_TIMEOUT: Final = 8  # seconds
 
 # Commands (ASCII)
 CMD_STATUS: Final = bytes([0x5B])  # '[' - Full status (54 bytes response)
+CMD_STATUS_PARTIAL: Final = bytes([0x5A])  # 'Z' - Partial status (43 bytes)
 CMD_ARM: Final = bytes([0x41])  # 'A'
 CMD_DISARM: Final = bytes([0x44])  # 'D'
 CMD_STAY: Final = bytes([0x41, 0x50])  # 'AP'
@@ -108,6 +123,18 @@ MODEL_NAMES: Final = {
     MODEL_AMT_1016: "AMT 1016",
 }
 
+# Models that answer the partial status, used in proxy mode
+PARTIAL_MODEL_NAMES: Final = {
+    0x1E: "AMT 2018 E/EG",
+    0x2E: "AMT 2118 EG",
+    0x31: "AMT 2016 E3G",
+    0x32: "AMT 2018 E3G",
+    0x34: "AMT 2018 E SMART",
+    0x36: "AMT 1000 SMART",
+    0x41: "AMT 4010 SMART",
+    0x61: "AMT 1016 NET",
+}
+
 # Status bits
 BIT_ARMED: Final = 0x08  # bit 3
 BIT_AC_POWER: Final = 0x01  # bit 0
@@ -124,6 +151,9 @@ PARTITION_TRIGGERED_BIT: Final = 0x04
 MAX_ZONES_4010: Final = 64
 MAX_ZONES_2018: Final = 18
 MAX_ZONES_1016: Final = 16
+MAX_ZONES_PROXY: Final = 48
+MAX_PARTITIONS_PROXY: Final = 2
+MAX_PGMS_PROXY: Final = 2
 MAX_PARTITIONS: Final = 4
 MAX_PGMS: Final = 19  # Expanded from 3 to 19
 
@@ -149,6 +179,7 @@ DATA_PARTITIONS: Final = "partitions"
 DATA_ARMED: Final = "armed"
 DATA_STAY: Final = "stay"
 DATA_TRIGGERED: Final = "triggered"
+DATA_ALARM_ACTIVE: Final = "alarm_active"
 DATA_AC_POWER: Final = "ac_power"
 DATA_BATTERY_CONNECTED: Final = "battery_connected"
 DATA_BATTERY_LEVEL: Final = "battery_level"

@@ -5,6 +5,21 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.5.0] - 2026-12-27
+
+### Added
+- **Proxy mode**: the panel connects to Home Assistant, which relays everything to the
+  original server (Intelbras), so no panel destination is lost
+  - State from Contact ID events, from status replies to the official app, and from
+    optional status requests (`0x5A`)
+  - Support for the 43-byte status of the AMT 2018 E/EG (model `0x1E`), in proxy mode only
+  - `event` entity and `intelbras_amt_event` bus event
+  - The unauthenticated control port (9019) is not opened in this mode
+- Tests for the proxy mode
+
+### Changed
+- Setup now starts with a choice between proxy and server mode. Existing entries keep working
+
 ## [1.4.3] - 2025-01-20
 
 ### Fixed
