@@ -37,12 +37,71 @@ Esta integração funciona em **modo servidor**: o Home Assistant abre uma porta
 - Não requer configuração de NAT/firewall na direção HA→Central
 - Compatível com protocolo ISECNet/ISECMobile
 
+## Modo Proxy: manter o app Intelbras
+
+Use este modo se a central não tem um destino livre. A central conecta no Home Assistant, que repassa tudo ao servidor original e lê o estado no caminho:
+
+```
+Central AMT ──► Home Assistant (9009) ──► servidor Intelbras (amt.intelbras.com.br:9009)
+     └────────► empresa de segurança (não muda)
+```
+
+> **Atenção**: altere somente o destino do acesso Intelbras. Nunca aponte o destino da empresa de segurança para o Home Assistant.
+
+### Configuração
+
+1. Anote o que está programado hoje nos dois destinos da central (endereço, porta, e se usa IP ou DNS) e descubra qual é o da Intelbras.
+2. Dê um IP fixo ao Home Assistant e à central.
+3. No Home Assistant, adicione a integração, escolha **Proxy** e informe a senha de usuário da central, o servidor e a porta que você anotou e o IP da central.
+4. Na central, troque só o destino da Intelbras: tipo IP (não DNS), IP do Home Assistant, porta 9009. Na AMT 2018 E/EG os menus citados nos manuais são 801 (IP), 802 (porta), 803 (DNS) e 830 (habilitar destino e escolher IP ou DNS). Eles variam com o firmware: confira o manual da sua versão.
+5. Confira se o app da Intelbras continua funcionando e se a empresa de segurança continua recebendo eventos.
+
+Para desfazer, volte o destino para os valores anotados.
+
+### De onde vem o estado
+
+| Fonte | O que informa |
+|-------|---------------|
+| Eventos que a central envia | Arme, desarme, disparo (com zona), falhas. Imediato |
+| Consulta de status (padrão: a cada 10 s) | Zonas abertas, sirene, PGM, energia, partições |
+
+Com o intervalo em `0`, o Home Assistant nunca envia consultas à central: só escuta. Nesse caso as zonas abertas só atualizam quando o app oficial consulta o status. Comandos dados pelas entidades (armar, sirene, PGM) continuam sendo enviados.
+
+### Exemplos de gatilho
+
+```yaml
+# Alarme disparou
+triggers:
+  - trigger: state
+    entity_id: alarm_control_panel.amt_porta_9009_central
+    to: triggered
+
+# Disparo da zona 3
+triggers:
+  - trigger: event
+    event_type: intelbras_amt_event
+    event_data:
+      type: alarm
+      zone_user: 3
+```
+
+Tipos: `armed`, `armed_stay`, `disarmed`, `alarm`, `alarm_restored`, `other`, `other_restored`. Os dados trazem `code`, `qualifier`, `partition`, `zone_user` (zona ou usuário) e `description`.
+
+### Limitações
+
+- Se o Home Assistant parar, o acesso pelo app Intelbras para junto. O destino da empresa de segurança não passa por ele.
+- Se o servidor original estiver fora do ar ou faltar internet, o proxy derruba a conexão para a central tentar de novo, e o estado fica indisponível. Assim nenhum evento é dado como entregue sem ter sido.
+- O que a central enviar pelo chip (GPRS) não passa pelo proxy.
+- O modo stay só é conhecido pelo evento de arme. Após reiniciar o Home Assistant, aparece como `armed_away` até o próximo arme.
+- Após 3 consultas sem resposta, ou uma recusa de senha, as consultas param. Os eventos continuam.
+
 ## Modelos Suportados
 
 | Modelo | Zonas | Partições | PGMs | Status |
 |--------|-------|-----------|------|--------|
 | AMT 4010 SMART | 64 | 4 | 19 | ✅ Testado |
 | AMT 2018 | 18 | 4 | 19 | 🔄 Deve funcionar |
+| AMT 2018 E/EG | 48 | 2 | 2 | 🧪 Só no modo proxy; testado apenas com central simulada |
 | AMT 1016 | 16 | 4 | 19 | 🔄 Deve funcionar |
 
 ## Instalação
@@ -190,6 +249,8 @@ logger:
 ```
 
 ## CLI Control Port (Desenvolvedor)
+
+> **Atenção**: esta porta não tem autenticação. Sem `password` no corpo, os comandos usam a senha salva, inclusive para desarmar. Ela não é aberta no modo proxy.
 
 A integração expõe uma porta HTTP (9019) para testes de protocolo via linha de comando.
 

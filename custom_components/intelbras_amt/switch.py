@@ -20,7 +20,6 @@ from .const import (
     DATA_SIREN,
     DOMAIN,
     ENTITY_PREFIX,
-    MAX_PGMS,
 )
 from .coordinator import AMTCoordinator
 
@@ -40,8 +39,8 @@ async def async_setup_entry(
     # Siren switch
     entities.append(AMTSirenSwitch(coordinator, entry))
 
-    # PGM switches (1-19)
-    for pgm_num in range(1, MAX_PGMS + 1):
+    # PGM switches
+    for pgm_num in range(1, coordinator.max_pgms + 1):
         entities.append(AMTPGMSwitch(coordinator, entry, pgm_num))
 
     async_add_entities(entities)

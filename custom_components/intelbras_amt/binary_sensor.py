@@ -41,7 +41,6 @@ from .const import (
     DATA_ZONES_VIOLATED,
     DOMAIN,
     ENTITY_PREFIX,
-    MAX_PARTITIONS,
     MAX_ZONES_4010,
     MAX_ZONES_LOW_BATTERY,
     MAX_ZONES_SHORT_CIRCUIT,
@@ -87,7 +86,7 @@ async def async_setup_entry(
         entities.append(AMTZoneLowBatterySensor(coordinator, entry, zone_num))
 
     # Partition sensors
-    for partition_idx in range(MAX_PARTITIONS):
+    for partition_idx in range(coordinator.max_partitions):
         partition_name = PARTITION_NAMES[partition_idx]
         entities.append(AMTPartitionSensor(coordinator, entry, partition_name))
 
@@ -262,7 +261,7 @@ class AMTPartitionSensor(AMTBinarySensorBase):
 
         partitions = self.coordinator.data.get(DATA_PARTITIONS, {})
         partition_data = partitions.get(self._partition_name, {})
-        return partition_data.get("armed", False)
+        return partition_data.get("armed", self.coordinator.missing)
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
@@ -392,7 +391,7 @@ class AMTACPowerSensor(AMTBinarySensorBase):
         """Return True if AC power is connected."""
         if not self.coordinator.data:
             return None
-        return self.coordinator.data.get(DATA_AC_POWER, False)
+        return self.coordinator.data.get(DATA_AC_POWER, self.coordinator.missing)
 
 
 class AMTBatteryConnectedSensor(AMTBinarySensorBase):
@@ -416,7 +415,7 @@ class AMTBatteryConnectedSensor(AMTBinarySensorBase):
         """Return True if battery is connected."""
         if not self.coordinator.data:
             return None
-        return self.coordinator.data.get(DATA_BATTERY_CONNECTED, False)
+        return self.coordinator.data.get(DATA_BATTERY_CONNECTED, self.coordinator.missing)
 
 
 class AMTSirenSensor(AMTBinarySensorBase):
@@ -439,7 +438,7 @@ class AMTSirenSensor(AMTBinarySensorBase):
         """Return True if siren is active."""
         if not self.coordinator.data:
             return None
-        return self.coordinator.data.get(DATA_SIREN, False)
+        return self.coordinator.data.get(DATA_SIREN, self.coordinator.missing)
 
 
 class AMTProblemSensor(AMTBinarySensorBase):
@@ -463,7 +462,7 @@ class AMTProblemSensor(AMTBinarySensorBase):
         """Return True if there is a problem."""
         if not self.coordinator.data:
             return None
-        return self.coordinator.data.get(DATA_PROBLEM, False)
+        return self.coordinator.data.get(DATA_PROBLEM, self.coordinator.missing)
 
 
 class AMTBatteryLowSensor(AMTBinarySensorBase):
@@ -487,7 +486,7 @@ class AMTBatteryLowSensor(AMTBinarySensorBase):
         """Return True if battery is low."""
         if not self.coordinator.data:
             return None
-        return self.coordinator.data.get(DATA_BATTERY_LOW, False)
+        return self.coordinator.data.get(DATA_BATTERY_LOW, self.coordinator.missing)
 
 
 class AMTBatteryAbsentSensor(AMTBinarySensorBase):
@@ -511,7 +510,7 @@ class AMTBatteryAbsentSensor(AMTBinarySensorBase):
         """Return True if battery is absent."""
         if not self.coordinator.data:
             return None
-        return self.coordinator.data.get(DATA_BATTERY_ABSENT, False)
+        return self.coordinator.data.get(DATA_BATTERY_ABSENT, self.coordinator.missing)
 
 
 class AMTBatteryShortSensor(AMTBinarySensorBase):
@@ -535,7 +534,7 @@ class AMTBatteryShortSensor(AMTBinarySensorBase):
         """Return True if battery has short-circuit."""
         if not self.coordinator.data:
             return None
-        return self.coordinator.data.get(DATA_BATTERY_SHORT, False)
+        return self.coordinator.data.get(DATA_BATTERY_SHORT, self.coordinator.missing)
 
 
 class AMTAuxOverloadSensor(AMTBinarySensorBase):
@@ -559,7 +558,7 @@ class AMTAuxOverloadSensor(AMTBinarySensorBase):
         """Return True if aux output is overloaded."""
         if not self.coordinator.data:
             return None
-        return self.coordinator.data.get(DATA_AUX_OVERLOAD, False)
+        return self.coordinator.data.get(DATA_AUX_OVERLOAD, self.coordinator.missing)
 
 
 class AMTSirenWireCutSensor(AMTBinarySensorBase):
@@ -583,7 +582,7 @@ class AMTSirenWireCutSensor(AMTBinarySensorBase):
         """Return True if siren wire is cut."""
         if not self.coordinator.data:
             return None
-        return self.coordinator.data.get(DATA_SIREN_WIRE_CUT, False)
+        return self.coordinator.data.get(DATA_SIREN_WIRE_CUT, self.coordinator.missing)
 
 
 class AMTSirenShortSensor(AMTBinarySensorBase):
@@ -607,7 +606,7 @@ class AMTSirenShortSensor(AMTBinarySensorBase):
         """Return True if siren has short-circuit."""
         if not self.coordinator.data:
             return None
-        return self.coordinator.data.get(DATA_SIREN_SHORT, False)
+        return self.coordinator.data.get(DATA_SIREN_SHORT, self.coordinator.missing)
 
 
 class AMTPhoneLineCutSensor(AMTBinarySensorBase):
@@ -631,7 +630,7 @@ class AMTPhoneLineCutSensor(AMTBinarySensorBase):
         """Return True if phone line is cut."""
         if not self.coordinator.data:
             return None
-        return self.coordinator.data.get(DATA_PHONE_LINE_CUT, False)
+        return self.coordinator.data.get(DATA_PHONE_LINE_CUT, self.coordinator.missing)
 
 
 class AMTCommFailureSensor(AMTBinarySensorBase):
@@ -655,4 +654,4 @@ class AMTCommFailureSensor(AMTBinarySensorBase):
         """Return True if there is a communication failure."""
         if not self.coordinator.data:
             return None
-        return self.coordinator.data.get(DATA_COMM_FAILURE, False)
+        return self.coordinator.data.get(DATA_COMM_FAILURE, self.coordinator.missing)
